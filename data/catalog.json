@@ -1,0 +1,61 @@
+{
+  "site": {
+    "url": "https://whatsappstores.github.io/tommikids",
+    "name": "Tommi Kids",
+    "phone": "996502777797",
+    "phoneText": "+996 502 777 797",
+    "instagram": "tommikids_korea"
+  },
+  "categories": [
+    { "slug": "devochkam", "name": "Девочкам", "title": "Одежда для девочек" },
+    { "slug": "malchikam", "name": "Мальчикам", "title": "Одежда для мальчиков" },
+    { "slug": "malysham", "name": "Малышам", "title": "Одежда для малышей" },
+    { "slug": "verhnyaya-odezhda", "name": "Верхняя одежда", "short": "Верхняя", "title": "Верхняя одежда для детей" }
+  ],
+  "products": [
+    {
+      "slug": "plate-svitshot-minnie",
+      "name": "Платье-свитшот Minnie",
+      "price": 2850,
+      "categories": ["devochkam"],
+      "new": true,
+      "sizes": [],
+      "text": "Бордовый свитшот с пышной фатиновой юбкой в горошек и рисунком Minnie на груди.",
+      "images": ["plate-svitshot-minnie.webp"],
+      "share": "plate-svitshot-minnie.jpg"
+    },
+    {
+      "slug": "puhovik-s-kapyushonom",
+      "name": "Пуховик с капюшоном",
+      "price": 4200,
+      "categories": ["malchikam", "verhnyaya-odezhda"],
+      "new": true,
+      "sizes": [],
+      "text": "Синий стёганый пуховик на молнии, с капюшоном и манжетами на рукавах.",
+      "images": ["puhovik-s-kapyushonom.webp"],
+      "share": "puhovik-s-kapyushonom.jpg"
+    },
+    {
+      "slug": "kardigan-vyazanyj",
+      "name": "Кардиган вязаный",
+      "price": 2600,
+      "categories": ["malysham", "devochkam", "malchikam"],
+      "new": true,
+      "sizes": [],
+      "text": "Бежевый кардиган с узором из кос, V-образным вырезом и пуговицами.",
+      "images": ["kardigan-vyazanyj.webp"],
+      "share": "kardigan-vyazanyj.jpg"
+    },
+    {
+      "slug": "kostyum-hlopkovyj",
+      "name": "Костюм хлопковый",
+      "price": 2950,
+      "categories": ["devochkam", "malysham"],
+      "new": true,
+      "sizes": [],
+      "text": "Розовый комплект: свитшот с ромашкой и брюки на резинке.",
+      "images": ["kostyum-hlopkovyj.webp"],
+      "share": "kostyum-hlopkovyj.jpg"
+    }
+  ]
+}
