@@ -1,4 +1,4 @@
-(()=>{const DATA={"site":{"url":"https://tommikids.com","name":"Tommi Kids","phone":"996502777797","phoneText":"+996 502 777 797","instagram":"tommikids_korea"},"categories":[{"slug":"devochkam","name":"Девочкам","title":"Одежда для девочек"},{"slug":"malchikam","name":"Мальчикам","title":"Одежда для мальчиков"},{"slug":"malysham","name":"Малышам","title":"Одежда для малышей"},{"slug":"verhnyaya-odezhda","name":"Верхняя одежда","short":"Верхняя","title":"Верхняя одежда для детей"}],"products":[{"slug":"plate-svitshot-minnie","name":"Платье-свитшот Minnie","price":2850,"categories":["devochkam"],"new":true,"sizes":[],"text":"Бордовый свитшот с пышной фатиновой юбкой в горошек и рисунком Minnie на груди.","images":["plate-svitshot-minnie.webp"],"share":"plate-svitshot-minnie.jpg"},{"slug":"puhovik-s-kapyushonom","name":"Пуховик с капюшоном","price":4200,"categories":["malchikam","verhnyaya-odezhda"],"new":true,"sizes":[],"text":"Синий стёганый пуховик на молнии, с капюшоном и манжетами на рукавах.","images":["puhovik-s-kapyushonom.webp"],"share":"puhovik-s-kapyushonom.jpg"},{"slug":"kardigan-vyazanyj","name":"Кардиган вязаный","price":2600,"categories":["malysham","devochkam","malchikam"],"new":true,"sizes":[],"text":"Бежевый кардиган с узором из кос, V-образным вырезом и пуговицами.","images":["kardigan-vyazanyj.webp"],"share":"kardigan-vyazanyj.jpg"},{"slug":"kostyum-hlopkovyj","name":"Костюм хлопковый","price":2950,"categories":["devochkam","malysham"],"new":true,"sizes":[],"text":"Розовый комплект: свитшот с ромашкой и брюки на резинке.","images":["kostyum-hlopkovyj.webp"],"share":"kostyum-hlopkovyj.jpg"}]};
+(()=>{const DATA={"site":{"url":"https://tommikids.com","name":"Tommi Kids","phone":"996502777797","phoneText":"+996 502 777 797","instagram":"tommikids_korea","supabase":{"url":"https://pclcxmnswbslqzohobst.supabase.co","key":"sb_publishable_mTMUQWh571gz4u09JpCq5g__cWiSLXA"}},"categories":[{"slug":"devochkam","name":"Девочкам","title":"Одежда для девочек"},{"slug":"malchikam","name":"Мальчикам","title":"Одежда для мальчиков"},{"slug":"malysham","name":"Малышам","title":"Одежда для малышей"},{"slug":"verhnyaya-odezhda","name":"Верхняя одежда","short":"Верхняя","title":"Верхняя одежда для детей"}],"products":[{"slug":"plate-svitshot-minnie","name":"Платье-свитшот Minnie","price":2850,"categories":["devochkam"],"new":true,"sizes":[],"text":"Бордовый свитшот с пышной фатиновой юбкой в горошек и рисунком Minnie на груди.","images":[{"full":"assets/products/plate-svitshot-minnie.jpg","card":"assets/products/plate-svitshot-minnie.webp"}]},{"slug":"puhovik-s-kapyushonom","name":"Пуховик с капюшоном","price":4200,"categories":["malchikam","verhnyaya-odezhda"],"new":true,"sizes":[],"text":"Синий стёганый пуховик на молнии, с капюшоном и манжетами на рукавах.","images":[{"full":"assets/products/puhovik-s-kapyushonom.jpg","card":"assets/products/puhovik-s-kapyushonom.webp"}]},{"slug":"kardigan-vyazanyj","name":"Кардиган вязаный","price":2600,"categories":["malysham","devochkam","malchikam"],"new":true,"sizes":[],"text":"Бежевый кардиган с узором из кос, V-образным вырезом и пуговицами.","images":[{"full":"assets/products/kardigan-vyazanyj.jpg","card":"assets/products/kardigan-vyazanyj.webp"}]},{"slug":"kostyum-hlopkovyj","name":"Костюм хлопковый","price":2950,"categories":["devochkam","malysham"],"new":true,"sizes":[],"text":"Розовый комплект: свитшот с ромашкой и брюки на резинке.","images":[{"full":"assets/products/kostyum-hlopkovyj.jpg","card":"assets/products/kostyum-hlopkovyj.webp"}]}]};
 // Разметка, общая для сборки (Node) и браузера.
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const money = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0сом';
@@ -18,6 +18,12 @@ const P = {
 const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 
 const productUrl = (base, p) => `${base}/p/${p.slug}/`;
+// фото лежат либо в репозитории (assets/…), либо в хранилище Supabase
+const photo = (base, site, path) => path.startsWith('assets/') ? `${base}/${path}` : `${site.supabase.url}/storage/v1/object/public/tommi-products/${path}`;
+const cardPhoto = (base, site, p) => p.images[0] ? photo(base, site, p.images[0].card) : `${base}/assets/img/flower.svg`;
+// строка таблицы tommi_products → товар сайта
+const fromRow = r => ({ slug: r.slug, name: r.name, price: r.price, categories: r.categories, new: r.is_new, sizes: r.sizes, text: r.text, images: r.images });
+const PRODUCTS_QUERY = '/rest/v1/tommi_products?select=slug,name,price,categories,is_new,sizes,text,images&is_visible=eq.true&order=sort_at.desc,id';
 const waUrl = (site, text) => `https://wa.me/${site.phone}?text=${encodeURIComponent(text)}`;
 
 function orderText(site, lines, note) {
@@ -32,10 +38,10 @@ function orderText(site, lines, note) {
   return out.join('\n').trim();
 }
 
-function card(base, p, eager) {
+function card(base, site, p, eager) {
   const url = productUrl(base, p);
   return `<article class="card" data-id="${esc(p.slug)}">
-<a class="pic" href="${url}" data-open tabindex="-1" aria-hidden="true"><img src="${base}/assets/products/${esc(p.images[0])}" alt="" width="688" height="540" ${eager ? '' : 'loading="lazy" '}decoding="async"></a>
+<a class="pic" href="${url}" data-open tabindex="-1" aria-hidden="true"><img src="${esc(cardPhoto(base, site, p))}" alt="" width="688" height="540" ${eager ? '' : 'loading="lazy" '}decoding="async"></a>
 <div class="tools"><button data-fav aria-pressed="false" aria-label="В избранное: ${esc(p.name)}">${icon('heart')}</button><button data-share aria-label="Поделиться: ${esc(p.name)}">${icon('share')}</button></div>
 <div class="info"><div><a class="name" href="${url}" data-open>${esc(p.name)}</a><b>${money(p.price)}</b></div><button class="add" data-add aria-label="В корзину: ${esc(p.name)}">${icon('plus')}</button></div>
 </article>`;
@@ -43,7 +49,7 @@ function card(base, p, eager) {
 
 function productView(base, site, p, h = 'h1') {
   return `<div class="product" data-id="${esc(p.slug)}">
-<div class="gallery">${p.images.map((f, i) => `<img src="${base}/assets/products/${esc(f)}" alt="${esc(p.name)}${i ? `, фото ${i + 1}` : ''}" width="688" height="540"${i ? ' loading="lazy"' : ''}>`).join('')}</div>
+<div class="gallery">${p.images.map((f, i) => `<img src="${esc(photo(base, site, f.full))}" alt="${esc(p.name)}${i ? `, фото ${i + 1}` : ''}" width="688" height="540"${i ? ' loading="lazy"' : ''}>`).join('')}</div>
 <div class="about"><${h}>${esc(p.name)}</${h}>
 <p class="price">${money(p.price)}</p>
 <p>${esc(p.text || '')}</p>
@@ -53,7 +59,21 @@ ${p.sizes?.length ? `<fieldset class="sizes"><legend>Размер</legend>${p.si
 </div></div>`;
 }
 
-const { site, products } = DATA;
+function gridView(base, site, list, eager = 4) {
+  if (list.length) return list.map((p, i) => card(base, site, p, i < eager)).join('');
+  return `<p class="empty">Скоро здесь появятся новые вещи. Что есть сейчас, подскажем в <a href="${esc(waUrl(site, 'Здравствуйте! Пишу с сайта Tommi Kids.'))}"><u>WhatsApp</u></a>.</p>`;
+}
+// какие товары показывает сетка: new | all | slug категории
+const pick = (products, key) => key === 'all' ? products : key === 'new' ? products.filter(p => p.new).slice(0, 12) : products.filter(p => p.categories.includes(key));
+
+function productMain(base, site, p, products) {
+  const near = products.filter(x => x.slug !== p.slug).map(x => [x.categories.filter(c => p.categories.includes(c)).length, x]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(x => x[1]);
+  return `<div class="wrap"><p class="crumbs"><a href="${base}/">Главная</a> / <a href="${base}/catalog/">Каталог</a></p>${productView(base, site, p)}${near.length ? `<section class="also"><h2 class="title">Смотрите также</h2><div class="grid">${gridView(base, site, near, 0)}</div></section>` : ''}</div>`;
+}
+const goneMain = base => `<div class="wrap"><p class="crumbs"></p><h1 class="title">Такой страницы нет</h1><p>Возможно, вещь уже продана.</p><p class="more" style="text-align:left"><a class="btn" href="${base}/catalog/">В каталог</a></p></div>`;
+
+const { site } = DATA;
+let products = DATA.products;
 const BASE = new URL(site.url).pathname.replace(/\/$/, '');
 const START = location.pathname;
 const byId = new Map(products.map(p => [p.slug, p]));
@@ -66,14 +86,16 @@ const read = k => { try { const v = JSON.parse(localStorage.getItem(k)); return 
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let cart, fav, note = '';
 function load() {
-  cart = read('tommi-cart').filter(l => l && byId.has(l.id) && l.qty > 0);
-  fav = read('tommi-fav').filter(id => byId.has(id));
+  cart = read('tommi-cart').filter(l => l && l.id && l.qty > 0);
+  fav = read('tommi-fav');
 }
-const lines = () => cart.map(l => ({ p: byId.get(l.id), size: l.size, qty: l.qty }));
+// вещь могли снять с продажи: она остаётся в памяти, но не показывается
+const lines = () => cart.map((l, i) => ({ i, p: byId.get(l.id), size: l.size, qty: l.qty })).filter(l => l.p);
+const favs = () => fav.map(id => byId.get(id)).filter(Boolean);
 
 function paint() {
-  const n = cart.reduce((s, l) => s + l.qty, 0);
-  for (const [k, v] of [['cart', n], ['fav', fav.length]]) { const e = $(`[data-count=${k}]`); e.textContent = v; e.hidden = !v; }
+  const n = lines().reduce((s, l) => s + l.qty, 0);
+  for (const [k, v] of [['cart', n], ['fav', favs().length]]) { const e = $(`[data-count=${k}]`); e.textContent = v; e.hidden = !v; }
   $$('[data-fav]').forEach(b => {
     const on = fav.includes(b.closest('[data-id]').dataset.id);
     b.setAttribute('aria-pressed', on);
@@ -128,7 +150,7 @@ menu.addEventListener('click', e => {
 addEventListener('scroll', () => closeMenu(), { passive: true, capture: true });
 
 /* ---------- окно товара: у него тот же адрес, что и у страницы ---------- */
-const pageTitle = document.title;
+let pageTitle = document.title;
 const slugAt = path => path.startsWith(BASE + '/p/') ? path.slice(BASE.length + 3).replace(/\/(index\.html)?$/, '') : '';
 function showProduct(p) {
   drawer.close();
@@ -161,7 +183,7 @@ pd.addEventListener('close', () => { if (location.pathname !== START) leave(); }
 
 /* ---------- корзина, избранное, поиск ---------- */
 let mode;
-const row = (p, extra = '', attrs = '') => `<li data-id="${esc(p.slug)}" ${attrs}><a href="${productUrl(BASE, p)}" data-open><img src="${BASE}/assets/products/${esc(p.images[0])}" alt="" width="84" height="84"></a><div><a href="${productUrl(BASE, p)}" data-open>${esc(p.name)}</a>${extra}</div></li>`;
+const row = (p, extra = '', attrs = '') => `<li data-id="${esc(p.slug)}" ${attrs}><a href="${productUrl(BASE, p)}" data-open><img src="${esc(cardPhoto(BASE, site, p))}" alt="" width="84" height="84"></a><div><a href="${productUrl(BASE, p)}" data-open>${esc(p.name)}</a>${extra}</div></li>`;
 const empty = t => `<p class="empty">${t}</p>`;
 function renderDrawer() {
   const box = $('.body', drawer);
@@ -169,13 +191,13 @@ function renderDrawer() {
   if (mode === 'cart') {
     const ls = lines();
     box.innerHTML = !ls.length ? empty('Здесь появятся выбранные вещи.') + `<a class="btn" href="${BASE}/catalog/">В каталог</a>` :
-      `<ul class="rows">${ls.map(({ p, size, qty }, i) => row(p, `${size ? `<small>Размер ${esc(size)}</small>` : ''}<b>${money(p.price * qty)}</b><span class="qty"><button data-q="-1" aria-label="Меньше">${icon('minus')}</button><output>${qty}</output><button data-q="1" aria-label="Больше">${icon('plus')}</button><button data-q="0" class="del">Удалить</button></span>`, `data-i="${i}"`)).join('')}</ul>
+      `<ul class="rows">${ls.map(({ i, p, size, qty }) => row(p, `${size ? `<small>Размер ${esc(size)}</small>` : ''}<b>${money(p.price * qty)}</b><span class="qty"><button data-q="-1" aria-label="Меньше">${icon('minus')}</button><output>${qty}</output><button data-q="1" aria-label="Больше">${icon('plus')}</button><button data-q="0" class="del">Удалить</button></span>`, `data-i="${i}"`)).join('')}</ul>
 <label class="field" for="note">Рост или возраст ребёнка<input id="note" autocomplete="off" maxlength="80" placeholder="Например, 104 см" value="${esc(note)}"></label>
 <p class="total"><span>Итого</span><b>${money(ls.reduce((s, l) => s + l.p.price * l.qty, 0))}</b></p>
 <a class="btn wide" id="checkout" target="_blank" rel="noopener">${icon('chat')}Оформить в WhatsApp</a><p class="hint">Откроется чат с готовым списком. Останется нажать «Отправить».</p>`;
     setCheckout();
   } else if (mode === 'fav') {
-    box.innerHTML = fav.length ? `<ul class="rows">${fav.map(id => byId.get(id)).map(p => row(p, `<b>${money(p.price)}</b><span class="qty"><button class="del" data-add>В корзину</button><button class="del" data-unfav>Убрать</button></span>`)).join('')}</ul>` : empty('Нажмите на сердечко у вещи, и она сохранится здесь.');
+    box.innerHTML = favs().length ? `<ul class="rows">${favs().map(p => row(p, `<b>${money(p.price)}</b><span class="qty"><button class="del" data-add>В корзину</button><button class="del" data-unfav>Убрать</button></span>`)).join('')}</ul>` : empty('Нажмите на сердечко у вещи, и она сохранится здесь.');
   } else {
     box.innerHTML = '<label class="field" for="q">Название или категория<input id="q" type="search" autocomplete="off" enterkeyhint="search"></label><ul class="rows" id="found" aria-live="polite"></ul>';
     find('');
@@ -211,6 +233,7 @@ document.addEventListener('click', e => {
   if (el.dataset.drawer) return openDrawer(el.dataset.drawer);
   const root = el.closest('[data-id]'); if (!root) return;
   const p = byId.get(root.dataset.id), d = el.dataset;
+  if (!p) return;
   if ('open' in d) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); openProduct(p);
@@ -241,5 +264,41 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidd
 addEventListener('storage', () => { load(); paint(); if (drawer.open && mode !== 'search') renderDrawer(); });
 addEventListener('pageshow', e => { if (e.persisted) { load(); paint(); } });
 
+/* ---------- свежие товары из базы ----------
+   Страница уже показана из готового HTML; база нужна, чтобы правки из админки были видны сразу. */
+function apply(list) {
+  const old = new Map(byId);
+  products = list; byId.clear(); list.forEach(p => byId.set(p.slug, p));
+  $$('[data-grid]').forEach(g => {
+    const now = pick(list, g.dataset.grid);
+    const was = pick(DATA.products, g.dataset.grid);
+    if (JSON.stringify(now) !== JSON.stringify(was)) g.innerHTML = gridView(BASE, site, now);
+  });
+  const slug = slugAt(START), main = $('main');
+  if (slug) {
+    const p = byId.get(slug);
+    if (!p) { if (old.has(slug)) main.innerHTML = goneMain(BASE); }
+    else if (JSON.stringify(p) !== JSON.stringify(old.get(slug))) {
+      main.innerHTML = productMain(BASE, site, p, list);
+      if (!pd.open) document.title = pageTitle = `${p.name} | ${site.name}`;
+    }
+  }
+  paint();
+  if (drawer.open && mode !== 'search') renderDrawer();
+}
+async function refresh() {
+  try {
+    const r = await fetch(site.supabase.url + PRODUCTS_QUERY, { headers: { apikey: site.supabase.key }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return;
+    const list = (await r.json()).map(fromRow);
+    if (JSON.stringify(list) !== JSON.stringify(DATA.products)) apply(list);
+  } catch {} // база недоступна: остаётся то, что на странице
+}
+
+// новая вещь, для которой GitHub ещё не собрал страницу: её покажет 404.html
+const early = slugAt(START) && !byId.has(slugAt(START)) && $('main');
+const missing = early && early.innerHTML;
+if (early) early.innerHTML = '<div class="wrap"><p class="empty" role="status">Загрузка…</p></div>';
 load(); paint();
+refresh().then(() => { if (early && !byId.has(slugAt(START))) early.innerHTML = missing; });
 })();

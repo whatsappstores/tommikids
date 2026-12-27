@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Админка | Tommi Kids</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="same-origin">
+<link rel="icon" href="{{BASE}}/assets/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{{BASE}}/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="{{FONT}}" media="print" onload="this.media='all'"><style>{{CSS}}</style>
+<script src="{{BASE}}/assets/admin.js?v={{VER}}" defer></script></head><body>
+<header><a href="{{BASE}}/" target="_blank" rel="noopener" aria-label="Открыть сайт"><img src="{{BASE}}/assets/img/logo.svg" alt="Tommi Kids" width="1076" height="465"></a><button id="logout" class="text" hidden>Выйти</button></header>
+<main>
+<form id="login" hidden><h1>Вход в админку</h1>
+<label>Почта<input id="email" name="email" type="email" autocomplete="username" required></label>
+<label>Пароль<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+<p class="error" id="login-error" role="alert"></p><button class="btn">Войти</button></form>
+<section id="list" hidden><div class="bar"><h1>Товары <span id="count"></span></h1><button class="btn" id="create">Добавить товар</button></div>
+<input id="q" type="search" placeholder="Найти по названию" aria-label="Найти по названию" autocomplete="off"><ul id="rows"></ul></section>
+<p id="state" role="status">Загрузка…</p>
+</main>
+<dialog id="editor" aria-labelledby="et"><form id="product" novalidate>
+<div class="bar"><h2 id="et"></h2><button type="button" class="text" id="cancel">Закрыть</button></div>
+<fieldset id="fields">
+<div class="field"><span>Фотографии</span><ul id="photos"></ul><label class="drop" id="drop"><input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple>Добавить фото</label><small>Первое фото показывается на карточке. На телефоне карточка квадратная, поэтому вещь лучше держать по центру.</small></div>
+<label class="field">Название<input id="name" maxlength="120" autocomplete="off"></label>
+<label class="field">Цена, сом<input id="price" inputmode="numeric" autocomplete="off"></label>
+<div class="field"><span>Категории</span><div class="checks" id="cats"></div></div>
+<label class="field">Размеры через запятую<input id="sizes" autocomplete="off" placeholder="98, 104, 110"><small>Если оставить пустым, сайт предложит уточнить размер в WhatsApp.</small></label>
+<label class="field">Описание<textarea id="text" rows="4" maxlength="2000"></textarea></label>
+<div class="checks"><label><input type="checkbox" id="is_new"><span>Показать в новинках</span></label><label><input type="checkbox" id="is_visible"><span>Показывать на сайте</span></label></div>
+</fieldset>
+<p class="error" id="form-error" role="alert"></p>
+<div class="foot"><button class="btn" id="save">Сохранить</button><button type="button" class="text danger" id="remove">Удалить товар</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+</body></html>

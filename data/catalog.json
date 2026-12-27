@@ -4,58 +4,107 @@
     "name": "Tommi Kids",
     "phone": "996502777797",
     "phoneText": "+996 502 777 797",
-    "instagram": "tommikids_korea"
+    "instagram": "tommikids_korea",
+    "supabase": {
+      "url": "https://pclcxmnswbslqzohobst.supabase.co",
+      "key": "sb_publishable_mTMUQWh571gz4u09JpCq5g__cWiSLXA"
+    }
   },
   "categories": [
-    { "slug": "devochkam", "name": "Девочкам", "title": "Одежда для девочек" },
-    { "slug": "malchikam", "name": "Мальчикам", "title": "Одежда для мальчиков" },
-    { "slug": "malysham", "name": "Малышам", "title": "Одежда для малышей" },
-    { "slug": "verhnyaya-odezhda", "name": "Верхняя одежда", "short": "Верхняя", "title": "Верхняя одежда для детей" }
+    {
+      "slug": "devochkam",
+      "name": "Девочкам",
+      "title": "Одежда для девочек"
+    },
+    {
+      "slug": "malchikam",
+      "name": "Мальчикам",
+      "title": "Одежда для мальчиков"
+    },
+    {
+      "slug": "malysham",
+      "name": "Малышам",
+      "title": "Одежда для малышей"
+    },
+    {
+      "slug": "verhnyaya-odezhda",
+      "name": "Верхняя одежда",
+      "short": "Верхняя",
+      "title": "Верхняя одежда для детей"
+    }
   ],
   "products": [
     {
       "slug": "plate-svitshot-minnie",
       "name": "Платье-свитшот Minnie",
       "price": 2850,
-      "categories": ["devochkam"],
+      "categories": [
+        "devochkam"
+      ],
       "new": true,
       "sizes": [],
       "text": "Бордовый свитшот с пышной фатиновой юбкой в горошек и рисунком Minnie на груди.",
-      "images": ["plate-svitshot-minnie.webp"],
-      "share": "plate-svitshot-minnie.jpg"
+      "images": [
+        {
+          "full": "assets/products/plate-svitshot-minnie.jpg",
+          "card": "assets/products/plate-svitshot-minnie.webp"
+        }
+      ]
     },
     {
       "slug": "puhovik-s-kapyushonom",
       "name": "Пуховик с капюшоном",
       "price": 4200,
-      "categories": ["malchikam", "verhnyaya-odezhda"],
+      "categories": [
+        "malchikam",
+        "verhnyaya-odezhda"
+      ],
       "new": true,
       "sizes": [],
       "text": "Синий стёганый пуховик на молнии, с капюшоном и манжетами на рукавах.",
-      "images": ["puhovik-s-kapyushonom.webp"],
-      "share": "puhovik-s-kapyushonom.jpg"
+      "images": [
+        {
+          "full": "assets/products/puhovik-s-kapyushonom.jpg",
+          "card": "assets/products/puhovik-s-kapyushonom.webp"
+        }
+      ]
     },
     {
       "slug": "kardigan-vyazanyj",
       "name": "Кардиган вязаный",
       "price": 2600,
-      "categories": ["malysham", "devochkam", "malchikam"],
+      "categories": [
+        "malysham",
+        "devochkam",
+        "malchikam"
+      ],
       "new": true,
       "sizes": [],
       "text": "Бежевый кардиган с узором из кос, V-образным вырезом и пуговицами.",
-      "images": ["kardigan-vyazanyj.webp"],
-      "share": "kardigan-vyazanyj.jpg"
+      "images": [
+        {
+          "full": "assets/products/kardigan-vyazanyj.jpg",
+          "card": "assets/products/kardigan-vyazanyj.webp"
+        }
+      ]
     },
     {
       "slug": "kostyum-hlopkovyj",
       "name": "Костюм хлопковый",
       "price": 2950,
-      "categories": ["devochkam", "malysham"],
+      "categories": [
+        "devochkam",
+        "malysham"
+      ],
       "new": true,
       "sizes": [],
       "text": "Розовый комплект: свитшот с ромашкой и брюки на резинке.",
-      "images": ["kostyum-hlopkovyj.webp"],
-      "share": "kostyum-hlopkovyj.jpg"
+      "images": [
+        {
+          "full": "assets/products/kostyum-hlopkovyj.jpg",
+          "card": "assets/products/kostyum-hlopkovyj.webp"
+        }
+      ]
     }
   ]
 }

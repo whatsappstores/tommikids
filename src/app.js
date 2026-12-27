@@ -1,4 +1,5 @@
-const { site, products } = DATA;
+const { site } = DATA;
+let products = DATA.products;
 const BASE = new URL(site.url).pathname.replace(/\/$/, '');
 const START = location.pathname;
 const byId = new Map(products.map(p => [p.slug, p]));
@@ -11,14 +12,16 @@ const read = k => { try { const v = JSON.parse(localStorage.getItem(k)); return 
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let cart, fav, note = '';
 function load() {
-  cart = read('tommi-cart').filter(l => l && byId.has(l.id) && l.qty > 0);
-  fav = read('tommi-fav').filter(id => byId.has(id));
+  cart = read('tommi-cart').filter(l => l && l.id && l.qty > 0);
+  fav = read('tommi-fav');
 }
-const lines = () => cart.map(l => ({ p: byId.get(l.id), size: l.size, qty: l.qty }));
+// вещь могли снять с продажи: она остаётся в памяти, но не показывается
+const lines = () => cart.map((l, i) => ({ i, p: byId.get(l.id), size: l.size, qty: l.qty })).filter(l => l.p);
+const favs = () => fav.map(id => byId.get(id)).filter(Boolean);
 
 function paint() {
-  const n = cart.reduce((s, l) => s + l.qty, 0);
-  for (const [k, v] of [['cart', n], ['fav', fav.length]]) { const e = $(`[data-count=${k}]`); e.textContent = v; e.hidden = !v; }
+  const n = lines().reduce((s, l) => s + l.qty, 0);
+  for (const [k, v] of [['cart', n], ['fav', favs().length]]) { const e = $(`[data-count=${k}]`); e.textContent = v; e.hidden = !v; }
   $$('[data-fav]').forEach(b => {
     const on = fav.includes(b.closest('[data-id]').dataset.id);
     b.setAttribute('aria-pressed', on);
@@ -73,7 +76,7 @@ menu.addEventListener('click', e => {
 addEventListener('scroll', () => closeMenu(), { passive: true, capture: true });
 
 /* ---------- окно товара: у него тот же адрес, что и у страницы ---------- */
-const pageTitle = document.title;
+let pageTitle = document.title;
 const slugAt = path => path.startsWith(BASE + '/p/') ? path.slice(BASE.length + 3).replace(/\/(index\.html)?$/, '') : '';
 function showProduct(p) {
   drawer.close();
@@ -106,7 +109,7 @@ pd.addEventListener('close', () => { if (location.pathname !== START) leave(); }
 
 /* ---------- корзина, избранное, поиск ---------- */
 let mode;
-const row = (p, extra = '', attrs = '') => `<li data-id="${esc(p.slug)}" ${attrs}><a href="${productUrl(BASE, p)}" data-open><img src="${BASE}/assets/products/${esc(p.images[0])}" alt="" width="84" height="84"></a><div><a href="${productUrl(BASE, p)}" data-open>${esc(p.name)}</a>${extra}</div></li>`;
+const row = (p, extra = '', attrs = '') => `<li data-id="${esc(p.slug)}" ${attrs}><a href="${productUrl(BASE, p)}" data-open><img src="${esc(cardPhoto(BASE, site, p))}" alt="" width="84" height="84"></a><div><a href="${productUrl(BASE, p)}" data-open>${esc(p.name)}</a>${extra}</div></li>`;
 const empty = t => `<p class="empty">${t}</p>`;
 function renderDrawer() {
   const box = $('.body', drawer);
@@ -114,13 +117,13 @@ function renderDrawer() {
   if (mode === 'cart') {
     const ls = lines();
     box.innerHTML = !ls.length ? empty('Здесь появятся выбранные вещи.') + `<a class="btn" href="${BASE}/catalog/">В каталог</a>` :
-      `<ul class="rows">${ls.map(({ p, size, qty }, i) => row(p, `${size ? `<small>Размер ${esc(size)}</small>` : ''}<b>${money(p.price * qty)}</b><span class="qty"><button data-q="-1" aria-label="Меньше">${icon('minus')}</button><output>${qty}</output><button data-q="1" aria-label="Больше">${icon('plus')}</button><button data-q="0" class="del">Удалить</button></span>`, `data-i="${i}"`)).join('')}</ul>
+      `<ul class="rows">${ls.map(({ i, p, size, qty }) => row(p, `${size ? `<small>Размер ${esc(size)}</small>` : ''}<b>${money(p.price * qty)}</b><span class="qty"><button data-q="-1" aria-label="Меньше">${icon('minus')}</button><output>${qty}</output><button data-q="1" aria-label="Больше">${icon('plus')}</button><button data-q="0" class="del">Удалить</button></span>`, `data-i="${i}"`)).join('')}</ul>
 <label class="field" for="note">Рост или возраст ребёнка<input id="note" autocomplete="off" maxlength="80" placeholder="Например, 104 см" value="${esc(note)}"></label>
 <p class="total"><span>Итого</span><b>${money(ls.reduce((s, l) => s + l.p.price * l.qty, 0))}</b></p>
 <a class="btn wide" id="checkout" target="_blank" rel="noopener">${icon('chat')}Оформить в WhatsApp</a><p class="hint">Откроется чат с готовым списком. Останется нажать «Отправить».</p>`;
     setCheckout();
   } else if (mode === 'fav') {
-    box.innerHTML = fav.length ? `<ul class="rows">${fav.map(id => byId.get(id)).map(p => row(p, `<b>${money(p.price)}</b><span class="qty"><button class="del" data-add>В корзину</button><button class="del" data-unfav>Убрать</button></span>`)).join('')}</ul>` : empty('Нажмите на сердечко у вещи, и она сохранится здесь.');
+    box.innerHTML = favs().length ? `<ul class="rows">${favs().map(p => row(p, `<b>${money(p.price)}</b><span class="qty"><button class="del" data-add>В корзину</button><button class="del" data-unfav>Убрать</button></span>`)).join('')}</ul>` : empty('Нажмите на сердечко у вещи, и она сохранится здесь.');
   } else {
     box.innerHTML = '<label class="field" for="q">Название или категория<input id="q" type="search" autocomplete="off" enterkeyhint="search"></label><ul class="rows" id="found" aria-live="polite"></ul>';
     find('');
@@ -156,6 +159,7 @@ document.addEventListener('click', e => {
   if (el.dataset.drawer) return openDrawer(el.dataset.drawer);
   const root = el.closest('[data-id]'); if (!root) return;
   const p = byId.get(root.dataset.id), d = el.dataset;
+  if (!p) return;
   if ('open' in d) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); openProduct(p);
@@ -186,4 +190,40 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidd
 addEventListener('storage', () => { load(); paint(); if (drawer.open && mode !== 'search') renderDrawer(); });
 addEventListener('pageshow', e => { if (e.persisted) { load(); paint(); } });
 
+/* ---------- свежие товары из базы ----------
+   Страница уже показана из готового HTML; база нужна, чтобы правки из админки были видны сразу. */
+function apply(list) {
+  const old = new Map(byId);
+  products = list; byId.clear(); list.forEach(p => byId.set(p.slug, p));
+  $$('[data-grid]').forEach(g => {
+    const now = pick(list, g.dataset.grid);
+    const was = pick(DATA.products, g.dataset.grid);
+    if (JSON.stringify(now) !== JSON.stringify(was)) g.innerHTML = gridView(BASE, site, now);
+  });
+  const slug = slugAt(START), main = $('main');
+  if (slug) {
+    const p = byId.get(slug);
+    if (!p) { if (old.has(slug)) main.innerHTML = goneMain(BASE); }
+    else if (JSON.stringify(p) !== JSON.stringify(old.get(slug))) {
+      main.innerHTML = productMain(BASE, site, p, list);
+      if (!pd.open) document.title = pageTitle = `${p.name} | ${site.name}`;
+    }
+  }
+  paint();
+  if (drawer.open && mode !== 'search') renderDrawer();
+}
+async function refresh() {
+  try {
+    const r = await fetch(site.supabase.url + PRODUCTS_QUERY, { headers: { apikey: site.supabase.key }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return;
+    const list = (await r.json()).map(fromRow);
+    if (JSON.stringify(list) !== JSON.stringify(DATA.products)) apply(list);
+  } catch {} // база недоступна: остаётся то, что на странице
+}
+
+// новая вещь, для которой GitHub ещё не собрал страницу: её покажет 404.html
+const early = slugAt(START) && !byId.has(slugAt(START)) && $('main');
+const missing = early && early.innerHTML;
+if (early) early.innerHTML = '<div class="wrap"><p class="empty" role="status">Загрузка…</p></div>';
 load(); paint();
+refresh().then(() => { if (early && !byId.has(slugAt(START))) early.innerHTML = missing; });

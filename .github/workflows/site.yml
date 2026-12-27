@@ -1,0 +1,42 @@
+# Собирает сайт из товаров в базе и публикует его в GitHub Pages.
+# Нужно: Settings → Pages → Source → GitHub Actions.
+name: Сайт
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node build.mjs
+      - name: Изменились ли товары
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && curl -fsS "https://$(cat CNAME)/assets/app.js?$(date +%s)" | cmp -s - assets/app.js; then
+            echo "changed=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.check.outputs.changed == 'yes'
+        run: |
+          mkdir -p _site p
+          cp -R index.html 404.html robots.txt sitemap.xml CNAME .nojekyll assets catalog admin p devochkam malchikam malysham verhnyaya-odezhda _site/
+      - if: steps.check.outputs.changed == 'yes'
+        uses: actions/upload-pages-artifact@v3
+      - if: steps.check.outputs.changed == 'yes'
+        uses: actions/deploy-pages@v4
